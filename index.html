@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Data Structure Visualizer</title>
+  <style>
+  /* ===== General Body & Typography ===== */
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #121212;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    text-align: center;
+    margin: 20px 0;
+    color: #00e676;
+    text-shadow: 0 0 10px rgba(0, 230, 118, 0.5);
+  }
+  .container {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    padding: 20px;
+  }
+
+  /* ===== Panels ===== */
+  .editor-panel, .visualization-panel {
+    background: #1e1e2f;
+    padding: 20px;
+    border-radius: 15px;
+    width: 45%;
+    min-width: 320px;
+    box-shadow: 0 8px 20px rgba(0, 230, 118, 0.2);
+    margin-bottom: 20px;
+  }
+
+  textarea {
+    width: 100%;
+    height: 130px;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: monospace;
+    margin: 12px 0;
+    background: #181820;
+    color: #fff;
+    border: 2px solid #00e676;
+    transition: all 0.3s;
+  }
+  textarea:focus { border-color: #76ff03; outline: none; }
+
+  button {
+    padding: 12px 28px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #00e676, #76ff03);
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    color: #121212;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3);
+  }
+  button:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 20px rgba(0, 230, 118, 0.6); }
+
+  .suggestions-box {
+    margin: 10px 0;
+    padding: 14px;
+    background: #292934;
+    border-left: 5px solid #00e676;
+    font-family: monospace;
+    white-space: pre-wrap;
+    box-shadow: 0 4px 12px rgba(0, 230, 118, 0.3);
+    border-radius: 8px;
+  }
+
+  /* ===== Visualization ===== */
+  #visualContainer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    min-height: 450px;
+    padding: 25px;
+    background: #141420;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 230, 118, 0.3);
+    position: relative;
+    overflow-x: auto; /* allow scrolling on very small screens */
+  }
+
+  .node {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin: 10px;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 18px;
+    color: #fff;
+    transition: all 0.5s ease, transform 0.3s ease;
+    cursor: pointer;
+    text-align: center;
+  }
+  .node:hover { transform: scale(1.25) translateY(-5px); box-shadow: 0 0 25px rgba(0, 230, 118, 0.8); }
+
+  @keyframes popIn { 0% { transform: scale(0); opacity:0; } 70% { transform: scale(1.3); opacity:1; } 100% { transform: scale(1); } }
+  .node.new { animation: popIn 0.5s ease forwards; }
+  .node.array { background: linear-gradient(135deg,#ff5722,#ff8a50); }
+  .node.stack { background: linear-gradient(135deg,#f44336,#ff7961); }
+  .node.queue { background: linear-gradient(135deg,#2196f3,#64b5f6); }
+  .node.linkedlist { background: linear-gradient(135deg,#ff9800,#ffc947); }
+  .node.bst { background: linear-gradient(135deg,#4caf50,#81c784); }
+  .node.graph { background: linear-gradient(135deg,#9c27b0,#ba68c8); }
+  .children { display:flex; justify-content:center; gap:40px; margin-top:30px; flex-wrap:nowrap; }
+  .edge { background-color:#00e676; height:2px; position:absolute; transition:all 0.5s ease; border-radius:2px; }
+
+  .node[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #00e676;
+    color: #121212;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* ===== Responsive Design ===== */
+  @media (max-width: 900px) {
+    .editor-panel, .visualization-panel { width: 90%; }
+    #visualContainer { padding: 15px; }
+    .node { width: 50px; height: 50px; font-size: 16px; margin: 8px; }
+  }
+
+  @media (max-width: 500px) {
+    h1 { font-size: 20px; }
+    button { width: 100%; padding: 10px; }
+    textarea { height: 100px; }
+    .children { gap: 20px; flex-wrap: wrap; }
+    .node { width: 45px; height: 45px; font-size: 14px; margin: 5px; }
+  }
+</style>
+
+</head>
+<body>
+
+<h1>Theory Driven Data Structure Visualizer</h1>
+
+<div class="container">
+  <div class="editor-panel">
+    <h3>Theory Editor</h3>
+    <select id="dsType">
+      <option value="">-- Select Data Structure --</option>
+      <option value="array">Array</option>
+      <option value="stack">Stack</option>
+      <option value="queue">Queue</option>
+      <option value="linkedlist">Linked List</option>
+      <option value="bst">Tree (BST)</option>
+      <option value="graph">Graph</option>
+    </select>
+    <textarea id="theoryInput" placeholder="Type your operations here..."></textarea>
+    <div id="suggestions" class="suggestions-box"></div>
+    <button id="visualizeBtn">Visualize</button>
+  </div>
+  <div class="visualization-panel">
+    <h3>Visualization</h3>
+    <div id="visualContainer"></div>
+  </div>
+</div>
+
+<script>
+/* ===== DS Classes ===== */
+class ArrayDS {
+  constructor() { this.items=[]; }
+  insert(v){ this.items.push(v); }
+  update(i,v){ if(i>=0 && i<this.items.length) this.items[i]=v; }
+  delete(i){ if(i>=0 && i<this.items.length) this.items.splice(i,1); }
+}
+
+class Stack { constructor(){ this.items=[]; } push(v){ this.items.push(v); } pop(){ this.items.pop(); } }
+class Queue { constructor(){ this.items=[]; } enqueue(v){ this.items.push(v); } dequeue(){ this.items.shift(); } }
+class LinkedListNode { constructor(val){ this.val=val; this.next=null; } }
+class LinkedList { constructor(){ this.head=null; } insert(v){ let node=new LinkedListNode(v); if(!this.head){this.head=node;} else{let t=this.head;while(t.next)t=t.next;t.next=node;} } }
+class BSTNode{ constructor(val){ this.val=val; this.left=null; this.right=null; } }
+class BST{ constructor(){ this.root=null; } insert(val){ const insertNode=(node,val)=>{if(!node)return new BSTNode(val); if(val<node.val)node.left=insertNode(node.left,val); else node.right=insertNode(node.right,val); return node; }; this.root=insertNode(this.root,val); } }
+class Graph{ constructor(){ this.adj={}; } addEdge(u,v){ if(!this.adj[u])this.adj[u]=[]; if(!this.adj[v])this.adj[v]=[]; this.adj[u].push(v); this.adj[v].push(u); } }
+
+/* ===== Renderers ===== */
+function renderArray(ds, container){ container.innerHTML=""; ds.items.forEach((v,i)=>{ let d=document.createElement("div"); d.className="node array new"; d.textContent=v; d.title="Index: "+i; container.appendChild(d); }); }
+function renderStack(ds, container){ container.innerHTML=""; ds.items.slice().reverse().forEach(v=>{ let d=document.createElement("div"); d.className="node stack new"; d.textContent=v; container.appendChild(d); }); }
+function renderQueue(ds, container){ container.innerHTML=""; ds.items.forEach(v=>{ let d=document.createElement("div"); d.className="node queue new"; d.textContent=v; container.appendChild(d); }); }
+function renderList(head, container){ container.innerHTML=""; let t=head; while(t){ let d=document.createElement("div"); d.className="node linkedlist new"; d.textContent=t.val; container.appendChild(d); t=t.next; } }
+function renderTree(root, container){ container.innerHTML=""; if(!root) return; function helper(node){ if(!node) return null; let n=document.createElement("div"); n.className="node bst new"; n.textContent=node.val; let c=document.createElement("div"); c.className="children"; let l=helper(node.left); let r=helper(node.right); if(l)c.appendChild(l); if(r)c.appendChild(r); n.appendChild(c); return n; } container.appendChild(helper(root)); }
+function renderGraph(graph, container){
+  container.innerHTML="";
+  const nodes=Object.keys(graph.adj), n=nodes.length, radius=150, cx=container.offsetWidth/2, cy=200, pos={};
+  nodes.forEach((node,i)=>{
+    const angle=(2*Math.PI*i)/n;
+    pos[node]={x:cx+radius*Math.cos(angle),y:cy+radius*Math.sin(angle)};
+    const d=document.createElement("div");
+    d.className="node graph new";
+    d.style.position="absolute"; d.style.left=pos[node].x+"px"; d.style.top=pos[node].y+"px"; d.textContent=node;
+    container.appendChild(d);
+  });
+  Object.keys(graph.adj).forEach(u=>{ graph.adj[u].forEach(v=>{ if(u<v){ const l=document.createElement("div"); l.className="edge"; container.appendChild(l);
+  const x1=pos[u].x+30, y1=pos[u].y+30, x2=pos[v].x+30, y2=pos[v].y+30;
+  const dx=x2-x1, dy=y2-y1, len=Math.sqrt(dx*dx+dy*dy);
+  l.style.width=len+"px"; l.style.height="2px"; l.style.backgroundColor="#00e676"; l.style.position="absolute"; l.style.left=x1+"px"; l.style.top=y1+"px";
+  l.style.transformOrigin="0 0"; l.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`; } }); });
+}
+
+/* ===== Parser ===== */
+function parseTheory(text){
+  const lines=text.split("\n").map(l=>l.trim()).filter(l=>l);
+  const ops=[];
+  lines.forEach(l=>{
+    const parts=l.split(" ");
+    if(parts[0]=="insert"||parts[0]=="push"||parts[0]=="enqueue") ops.push({action:"add", value:parts.slice(1).join(" ")});
+    else if(parts[0]=="pop"||parts[0]=="dequeue") ops.push({action:"remove"});
+    else if(parts[0]=="update") ops.push({action:"update", index:parseInt(parts[1]), value:parts[2]});
+    else if(parts[0]=="delete") ops.push({action:"remove", index:parseInt(parts[1])||0});
+    else if(parts[0]=="add" && parts[1]=="edge") ops.push({action:"edge", from:parts[2], to:parts[3]});
+  });
+  return ops;
+}
+
+/* ===== Suggestions ===== */
+const suggestions={
+  array:"insert 10\ninsert 20\nupdate 1 50\ndelete 0",
+  stack:"push 10\npush 20\npop",
+  queue:"enqueue 10\nenqueue 20\ndequeue",
+  linkedlist:"insert 10\ninsert 20\ndelete 10",
+  bst:"insert 10\ninsert 5\ninsert 15",
+  graph:"add edge 1 2\nadd edge 2 3"
+};
+
+/* ===== Main App ===== */
+const dsSelect=document.getElementById("dsType");
+const input=document.getElementById("theoryInput");
+const btn=document.getElementById("visualizeBtn");
+const container=document.getElementById("visualContainer");
+const suggestionsBox=document.getElementById("suggestions");
+let ds;
+
+dsSelect.addEventListener("change", ()=>{
+  const type=dsSelect.value;
+  suggestionsBox.innerHTML=type?`<strong>How to write commands:</strong><br><pre>${suggestions[type]}</pre>`:"";
+  input.placeholder=type?`Example:\n${suggestions[type]}`:"Type your operations here...";
+});
+
+btn.onclick=async ()=>{
+  container.innerHTML="";
+  const type=dsSelect.value;
+  const ops=parseTheory(input.value);
+  if(type=="array") ds=new ArrayDS();
+  if(type=="stack") ds=new Stack();
+  if(type=="queue") ds=new Queue();
+  if(type=="linkedlist") ds=new LinkedList();
+  if(type=="bst") ds=new BST();
+  if(type=="graph") ds=new Graph();
+
+  for(let op of ops){
+    if(type=="array"){
+      if(op.action=="add") ds.insert(op.value);
+      if(op.action=="update") ds.update(op.index,op.value);
+      if(op.action=="remove") ds.delete(op.index||0);
+      renderArray(ds, container);
+    }
+    if(type=="stack"){
+      op.action=="add"?ds.push(op.value):ds.pop();
+      renderStack(ds, container);
+    }
+    if(type=="queue"){
+      op.action=="add"?ds.enqueue(op.value):ds.dequeue();
+      renderQueue(ds, container);
+    }
+    if(type=="linkedlist"){
+      if(op.action=="add") ds.insert(op.value);
+      renderList(ds.head, container);
+    }
+    if(type=="bst"){
+      if(op.action=="add") ds.insert(op.value);
+      renderTree(ds.root, container);
+    }
+    if(type=="graph"){
+      if(op.action=="edge") ds.addEdge(op.from, op.to);
+      renderGraph(ds, container);
+    }
+    await new Promise(r=>setTimeout(r,600));
+  }
+};
+</script>
+
+</body>
+</html>
